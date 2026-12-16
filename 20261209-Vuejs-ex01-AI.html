@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuejs 練習 - 麥當勞點餐系統</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/20260924.css">
+    <style>
+        :root {
+            --mcd-red: #da291c;
+            --mcd-red-dark: #b81d13;
+            --mcd-yellow: #ffc72c;
+            --mcd-yellow-light: #ffda6a;
+            --header-grad: linear-gradient(135deg, #da291c 0%, #b81d13 100%);
+            --confirm-grad: linear-gradient(135deg, #27251f 0%, #3d3930 100%);
+            --card-shadow: 0 14px 32px rgba(39, 37, 31, 0.1);
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, #fff7df 0%, #f8f6f2 48%, #efeae1 100%);
+            font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+            color: #27251f;
+            padding-bottom: 4rem;
+        }
+
+        .hero-banner {
+            position: relative;
+            background: var(--header-grad);
+            color: var(--mcd-yellow);
+            border-radius: 22px;
+            border: 3px solid var(--mcd-yellow);
+            box-shadow: 0 14px 28px rgba(218, 41, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            letter-spacing: 3px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 55%;
+            height: 200%;
+            background: rgba(255, 199, 44, 0.1);
+            transform: rotate(18deg);
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            background: var(--mcd-yellow);
+            color: var(--mcd-red-dark);
+            padding: 0.22rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 0.45rem;
+            text-shadow: none;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .order-card {
+            background: #ffffff;
+            border: 1px solid rgba(39, 37, 31, 0.08);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 1.75rem;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #27251f;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 18px;
+            border-radius: 4px;
+            background: var(--mcd-red);
+        }
+
+        .option-item {
+            background: #faf9f6;
+            border: 1px solid #e7e2d8;
+            border-radius: 12px;
+            padding: 0.65rem 0.9rem;
+            margin-bottom: 0.55rem;
+            transition: all 0.18s ease;
+        }
+
+        .option-item:hover {
+            background: #fff9e6;
+            border-color: var(--mcd-yellow);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--mcd-red);
+            border-color: var(--mcd-red);
+        }
+
+        .form-select-lg {
+            border-radius: 12px;
+            border-color: #d6cfc2;
+            box-shadow: 0 2px 6px rgba(39, 37, 31, 0.04);
+        }
+
+        .form-select-lg:focus {
+            border-color: var(--mcd-red);
+            box-shadow: 0 0 0 0.25rem rgba(218, 41, 28, 0.18);
+        }
+
+        .price-badge {
+            background-color: var(--mcd-yellow);
+            color: #27251f;
+        }
+
+        .confirm-header {
+            background: var(--confirm-grad);
+            color: var(--mcd-yellow);
+            border-radius: 16px;
+            border-left: 6px solid var(--mcd-red);
+            box-shadow: 0 10px 20px rgba(39, 37, 31, 0.22);
+            letter-spacing: 2px;
+        }
+
+        .list-group {
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(39, 37, 31, 0.06);
+        }
+
+        .list-group-item {
+            border-color: #efeae1;
+            padding: 0.85rem 1rem;
+        }
+
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #f6f3ed;
+            padding: 0.2rem 0.35rem;
+            border-radius: 999px;
+            border: 1px solid #e5dfd3;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .qty-btn-plus {
+            background-color: var(--mcd-red);
+            border-color: var(--mcd-red);
+            color: #fff;
+        }
+
+        .qty-btn-plus:hover {
+            background-color: var(--mcd-red-dark);
+            border-color: var(--mcd-red-dark);
+            color: #fff;
+        }
+
+        .qty-value {
+            min-width: 1.6rem;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .total-box {
+            background: linear-gradient(135deg, #fff8e6 0%, #ffefc2 100%);
+            border: 2px solid var(--mcd-yellow);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .total-amount {
+            color: var(--mcd-red);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="app">
+        <div class="hero-banner text-center py-4 px-3 my-4">
+            <div class="hero-tag">I'M LOVIN' IT • 點餐系統</div>
+            <div class="display-4 fw-bold">{{ title }}</div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="order-card">
+                    <div class="form-check fs-5 fw-semibold">
+                        <input type="checkbox" class="form-check-input" id="startOrder" v-model="checkboxM">
+                        <label for="startOrder" class="form-check-label">進入點餐</label>
+                    </div>
+
+                    <div v-if="checkboxM" class="mt-3">
+                        <hr class="my-4">
+
+                        <!-- 主餐／點心選擇 -->
+                        <div class="mb-4">
+                            <div class="section-title">請選擇主餐或點心</div>
+                            <div class="form-check option-item d-flex justify-content-between align-items-center"
+                                v-for="(item, key) in foodlist" :key="'food-' + key">
+                                <div class="ms-2">
+                                    <input type="checkbox" class="form-check-input" :id="'food-' + key" :value="item"
+                                        v-model="checkboxM_array">
+                                    <label :for="'food-' + key" class="form-check-label ms-2 fw-medium">
+                                        {{ item.product }}
+                                    </label>
+                                </div>
+                                <span class="badge price-badge rounded-pill px-3 py-2 fw-bold">
+                                    ${{ item.price }} 元
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 飲料選擇 -->
+                        <div class="mb-4">
+                            <div class="section-title">請選擇飲料</div>
+                            <select class="form-select form-select-lg" v-model="selectM">
+                                <option :value="null">不選擇飲料</option>
+                                <option :value="item" v-for="(item, key) in drinklist" :key="'drink-' + key">
+                                    {{ key + 1 }} - {{ item.product }}（{{ item.price }} 元）
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 用餐方式選擇 -->
+                        <div class="mb-4">
+                            <div class="section-title">請選擇用餐方式</div>
+                            <div class="form-check option-item d-flex justify-content-between align-items-center"
+                                v-for="(item, key) in modelist" :key="'mode-' + key">
+                                <div class="ms-2">
+                                    <input type="radio" class="form-check-input" name="diningMode" :id="'mode' + key"
+                                        :value="item" v-model="radioM">
+                                    <label :for="'mode' + key" class="form-check-label ms-2 fw-medium">
+                                        {{ item.name }}
+                                    </label>
+                                </div>
+                                <span class="badge text-bg-dark rounded-pill px-3 py-2">
+                                    {{ item.price === 0 ? '免費' : '+' + item.price + ' 元' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- 餐點確認 -->
+                        <div class="h3 confirm-header text-center py-3 fw-bold mb-3">餐點確認</div>
+
+                        <div v-if="!checkboxM_array.length && !selectM && !radioM"
+                            class="text-center text-muted py-4 bg-light rounded-3">
+                            尚未選擇任何餐點或用餐方式
+                        </div>
+
+                        <ul class="list-group" v-else>
+                            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+                                v-for="(item, key) in checkboxM_array" :key="'confirm-food-' + key">
+                                <div>
+                                    <span class="fw-bold text-danger">{{ key + 1 }}.</span>
+                                    <span class="fw-semibold">{{ item.product }}</span>
+                                    <small class="text-muted ms-1">({{ item.price }} 元/份)</small>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="qty-control">
+                                        <button type="button" class="btn btn-outline-secondary qty-btn"
+                                            @click="changeQty(item, -1)">-</button>
+                                        <span class="qty-value">{{ item.qty }}</span>
+                                        <button type="button" class="btn qty-btn qty-btn-plus"
+                                            @click="changeQty(item, 1)">+</button>
+                                    </div>
+                                    <span class="fw-bold text-dark" style="min-width: 72px; text-align: right;">
+                                        {{ item.price * item.qty }} 元
+                                    </span>
+                                </div>
+                            </li>
+
+                            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+                                v-if="selectM">
+                                <div>
+                                    <span class="badge text-bg-danger me-1">飲料</span>
+                                    <span class="fw-semibold">{{ selectM.product }}</span>
+                                    <small class="text-muted ms-1">({{ selectM.price }} 元/杯)</small>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="qty-control">
+                                        <button type="button" class="btn btn-outline-secondary qty-btn"
+                                            @click="changeDrinkQty(-1)">-</button>
+                                        <span class="qty-value">{{ drinkQty }}</span>
+                                        <button type="button" class="btn qty-btn qty-btn-plus"
+                                            @click="changeDrinkQty(1)">+</button>
+                                    </div>
+                                    <span class="fw-bold text-dark" style="min-width: 72px; text-align: right;">
+                                        {{ selectM.price * drinkQty }} 元
+                                    </span>
+                                </div>
+                            </li>
+
+                            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+                                v-if="radioM">
+                                <div>
+                                    <span class="badge price-badge me-1">用餐方式</span>
+                                    <span class="fw-semibold">{{ radioM.name }}</span>
+                                    <span class="text-muted ms-2">× 1</span>
+                                </div>
+                                <span class="fw-bold text-dark" style="min-width: 72px; text-align: right;">
+                                    {{ radioM.price }} 元
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div class="total-box d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-bold text-dark">應付總金額</span>
+                            <div class="h3 total-amount mb-0 fw-bold">
+                                <span class="display-6 fw-bolder">{{ totalPrice }}</span> 元
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const App = {
+            data() {
+                return {
+                    title: "點餐練習題",
+                    checkboxM: false,
+                    foodlist: [
+                        { product: "大麥克", price: 70, qty: 1 },
+                        { product: "薯條(加大)", price: 50, qty: 1 },
+                        { product: "冰炫風", price: 60, qty: 1 }
+                    ],
+                    checkboxM_array: [],
+                    drinklist: [
+                        { product: "可樂", price: 35 },
+                        { product: "雪碧", price: 35 },
+                        { product: "無糖綠茶", price: 45 },
+                        { product: "冰咖啡", price: 50 }
+                    ],
+                    selectM: null,
+                    drinkQty: 1,
+                    modelist: [
+                        { name: "內用", price: 0 },
+                        { name: "外帶", price: 0 },
+                        { name: "外送", price: 100 }
+                    ],
+                    radioM: null
+                };
+            },
+            watch: {
+                selectM() {
+                    this.drinkQty = 1;
+                }
+            },
+            methods: {
+                changeQty(item, delta) {
+                    const nextQty = item.qty + delta;
+                    if (nextQty >= 1) {
+                        item.qty = nextQty;
+                    }
+                },
+                changeDrinkQty(delta) {
+                    const nextQty = this.drinkQty + delta;
+                    if (nextQty >= 1) {
+                        this.drinkQty = nextQty;
+                    }
+                }
+            },
+            computed: {
+                totalPrice() {
+                    const foodTotal = this.checkboxM_array.reduce((total, item) => {
+                        return total + item.price * item.qty;
+                    }, 0);
+
+                    const drinkTotal = this.selectM ? this.selectM.price * this.drinkQty : 0;
+                    const modeTotal = this.radioM ? this.radioM.price : 0;
+
+                    return foodTotal + drinkTotal + modeTotal;
+                }
+            }
+        };
+
+        Vue.createApp(App).mount("#app");
+    </script>
+</body>
+
+</html>

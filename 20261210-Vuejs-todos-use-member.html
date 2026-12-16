@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>todos - 代辦事項(Flask)</title>
+    <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/20260924.css">
+    <link rel="stylesheet" href="CSS/all.min.css">
+    <style>
+        .completed {
+            text-decoration: line-through;
+            color: brown;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <section id="s02">
+            <div class="container">
+                <nav class="navbar navbar-expand-lg bg-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="#"></a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                <li class="nav-item">
+                                    <a class="nav-link active" aria-current="page" href="#">首頁</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#">工作經歷</a>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        專業認證
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#">Action</a></li>
+                                        <li><a class="dropdown-item" href="#">Another action</a></li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li><a class="dropdown-item" href="#">Something else here</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link disabled">Disabled</a>
+                                </li>
+                            </ul>
+                            <div>
+                                <!-- 尚未登入 -->
+                                <div v-if="!isLogin">
+                                    <button class="btn btn-outline-warning me-2" data-bs-toggle="modal"
+                                        data-bs-target="#registerModal">註冊</button>
+                                    <button class="btn btn-outline-success" data-bs-toggle="modal"
+                                        data-bs-target="#loginModal">登入</button>
+                                </div>
+                                <!-- 已經登入 -->
+                                <div v-if="isLogin">
+                                    <span class="text-warning fw-bold me-3">
+                                        歡迎會員: {{ loginUser.username }}
+                                    </span>
+                                    <span class="badge"
+                                        :class=" loginUser.role === 'admin'? 'text-bg-danger' : 'text-bg-primary'">{{
+                                        loginUser.role }}</span>
+                                    <button class="btn btn-outline-danger ms-2" @click="logout()">登出</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </section>
+
+        <!-- registerModal -->
+        <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"
+            data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header text-bg-warning">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel"><i
+                                class="fa-solid fa-user-pen fa-canvas-square mx-3"
+                                style="color: rgb(116, 192, 252);"></i>會員註冊</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row px-4">
+                            <div class="col-6 px-3">
+                                <h1>會員條款與使用守則</h1>
+                                <p>1.帳戶安全與真實性：會員應提供真實正確之個人資料，並妥善保管帳號與密碼。凡登入後之所有行為皆視為會員本人操作，若發現異常應立即通知本平台。</p>
+
+                                <p>2.服務使用規範：禁止利用本服務進行任何違法、侵害他人智慧財產權、詐欺或干擾系統運作之行為。違者本平台有權暫停或終止其帳號權益。</p>
+
+                                <p>3.個人資料保護：本平台將依法嚴格保護會員之個人隱私，未經會員同意，絕不隨意洩漏、出租或售予第三方，詳情參閱隱私權政策。</p>
+
+                                <p>4.權益與服務變更：本平台保留隨時修改、調整或終止會員優惠、點數制度及服務內容之權利，相關變更將於官網公告，不另行個別通知。</p>
+
+                                <p>5.條款修改與效力：本平台有權隨時修訂本守則。若會員於條款修改後繼續使用本服務，即視為已閱讀、瞭解並同意接受該修訂內容。</p>
+
+                                <div class="form-check form-check-inline">
+                                    <input type="checkbox" class="form-check-input" id="chk01" value="agree"
+                                        name="interest">
+                                    <label for="chk01" class="form-check-label">同意會員條款</label>
+                                </div>
+                            </div>
+                            <div class="col-6 px-3">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">帳號</label>
+                                    <input type="text" class="form-control" id="username" placeholder="請輸入一個大寫英文......"
+                                        v-model="registerUsername"
+                                        :class="{ 'is-valid' : flagUsername, 'is-invalid' : !flagUsername }">
+                                    <div class="valid-feedback">帳號格式正確</div>
+                                    <div class="invalid-feedback">帳號格式錯誤</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">密碼</label>
+                                    <input type="password" class="form-control" id="password" v-model="registerPassword"
+                                        :class="{ 'is-valid' : flagPassword, 'is-invalid' : !flagPassword }">
+                                    <div class="valid-feedback">密碼格式正確</div>
+                                    <div class="invalid-feedback">密碼格式錯誤</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="re-password" class="form-label">確認密碼</label>
+                                    <input type="password" class="form-control" id="re-password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal"
+                            data-bs-target="#loginModal">已經有帳號，直接登入</a>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary" :disabled="!(flagUsername && flagPassword)">確認</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- loginModal -->
+        <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true"
+            data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header text-bg-success">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel"><i
+                                class="fa-solid fa-user fa-canvas-square mx-3"
+                                style="color: rgb(116, 192, 252);"></i>會員登入
+                        </h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">帳號</label>
+                            <input type="text" class="form-control" id="username" v-model="loginUsername">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">密碼</label>
+                            <input type="password" class="form-control" id="password" v-model="loginPassword">
+                        </div>
+                    </div>
+                    <div class="modal-footer d-flex">
+                        <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal"
+                            data-bs-target="#registerModal">還沒有帳號，前往註冊帳號</a>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button type="button" class="btn btn-primary" @click="login">確認登入</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container" v-if="isLogin">
+            <div class="display-3 mt-4 text-center fw-bold">{{ title }}</div>
+            <div class="row">
+                <div class="col-12 py-5">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text" id="basic-addon1">代辦事項</span>
+                        <input type="text" class="form-control" v-model="newTodo" @keyup.enter="addtodo"
+                            @keyup.esc="newTodo = ''">
+                        <button class="btn btn-primary" @click="addtodo">新增</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <ul class="nav nav-tabs">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" @click="status = 'all'"
+                                        :class="{ 'active' : status === 'all' }">全部</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" @click="status = 'active'"
+                                        :class="{ 'active' : status === 'active' }">進行中</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" @click="status = 'completed'"
+                                        :class="{ 'active' : status === 'completed' }">已完成</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                <li class="list-group-item" v-for="(item, key) in filtertodos">
+                                    <div class="d-flex justify-content-between align-items-center"
+                                        v-if="item.id != cacheItem.id">
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" id=""
+                                                v-model="item.completed">
+                                            <label for="" class="form-check-label"
+                                                :class="{ 'completed' : item.completed }" @dblclick="edittodo(item)">{{
+                                                item.title }}</label>
+                                        </div>
+                                        <i class="fa-solid fa-trash-can text-danger" @click="removetodo(item)"></i>
+                                    </div>
+                                    <input type="text" class="form-control form-control-lg"
+                                        v-if="item.id == cacheItem.id" v-model="cacheTitle"
+                                        @keyup.enter="donetodo(item)" @keyup.esc="canceltodo">
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between">
+                            <span>還有<span class="h3 text-danger fw-900">{{ uncompletedNum }}</span>筆任務未完成</span>
+                            <a href="#" class="text-decoration-none" @click.prevent="clearalltodo">清除所有任務</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" v-else>
+            <div class="text-center py-5">
+                <i class="fa-solid fa-lock fa-5x text-secondary"></i>
+                <div class="h2 fw-bold mt-4">請先登入會員</div>
+                <p>登入後即可使用代辦事項管理功能。</p>
+            </div>
+        </div>
+    </div>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios@1.20.0/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        //from w3c
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+        }
+
+        function getCookie(cname) {
+            let name = cname + "=";
+            let decodedCookie = decodeURIComponent(document.cookie);
+            let ca = decodedCookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        }
+
+        const App = {
+            data() {
+                return {
+                    title: "代辦事項",
+                    todos: [
+                        {
+                            id: 1,
+                            title: "代辦事項01",
+                            completed: false
+                        },
+                        {
+                            id: 2,
+                            title: "代辦事項02",
+                            completed: false
+                        },
+                        {
+                            id: 3,
+                            title: "代辦事項03",
+                            completed: false
+                        }
+                    ],
+                    newTodo: "",
+                    status: "all",
+                    cacheTitle: "",
+                    cacheItem: [],
+                    loginUsername: "",
+                    loginPassword: "",
+                    apiUrl: "http://192.168.10.17:8080",
+                    isLogin: false,
+                    loginUser: {},
+                    registerUsername: "",
+                    registerPassword: "",
+                    flagUsername: false,
+                    flagPassword: false
+                }
+            },
+            methods: {
+                addtodo() {
+                    //id
+                    const timestamp = Date.now();
+                    //title
+                    const mytitle = this.newTodo.trim();
+
+                    //不允許空白
+                    if (!mytitle) {
+                        return
+                    }
+                    this.todos.push(
+                        {
+                            id: timestamp,
+                            title: mytitle,
+                            completed: false
+                        }
+                    );
+                    this.newTodo = "";
+                },
+                removetodo(todo) {
+                    const removeIndex = this.todos.findIndex((item, index) => {
+                        return todo.id === item.id
+                    });
+                    this.todos.splice(removeIndex, 1)
+                },
+                clearalltodo() {
+                    this.todos = [];
+                },
+                edittodo(item) {
+                    this.cacheTitle = item.title;
+                    this.cacheItem = item;
+                },
+                donetodo(item) {
+                    item.title = this.cacheTitle;
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                },
+                canceltodo() {
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                },
+                login() {
+                    const vm = this;
+                    //整理傳送的資料
+                    const mydata = {
+                        username: this.loginUsername,
+                        password: this.loginPassword
+                    };
+
+                    //傳遞至API執行登入行為
+                    axios.post(`${this.apiUrl}/member/login`, mydata)
+                        .then(function (response) {
+                            console.log(response);
+
+                            //取得登入的憑證
+                            const token = response.data.user.auth_token
+
+                            if (!token) {
+                                Swal.fire({
+                                    title: "未取得憑證",
+                                    text: "登入失敗，未取得憑證!",
+                                    icon: "error"
+                                });
+                                return
+                            }
+
+                            //儲存到cookie
+                            setCookie("uid01", token, 7);
+
+                            //儲存到localStorage
+                            localStorage.setItem("uid01", token);
+
+                            //更新登入狀態
+                            vm.isLogin = true;
+
+                            //更新登入的會員資料
+                            vm.loginUser = response.data.user;
+
+                            //顯示成功登入訊息 sweetalert
+                            Swal.fire({
+                                title: "登入成功",
+                                text: "登入成功!",
+                                icon: "success"
+                            });
+
+                            //關閉loginModal
+                            bootstrap.Modal.getInstance(document.getElementById("loginModal")).hide();
+
+                            //清空表單
+                            vm.loginUsername = "";
+                            vm.loginPassword = "";
+
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                        .finally(function () {
+                        });
+                },
+                checkToken() {
+                    const vm = this;
+
+                    //從cookie取得uid01(auth_token)
+                    const token = getCookie("uid01");
+
+                    if (!token) {
+                        return;
+                    }
+
+                    //傳遞至後端API驗證登入狀態
+                    axios.get(`${vm.apiUrl}/member/checktoken`, {
+                        headers: {
+                            "Auth-Token": token,
+                            "Content-Type": "application/json"
+                        }
+                    })
+                        .then(function (response) {
+                            console.log(response);
+
+                            //取得完整會員資料
+                            vm.loginUser = response.data.user
+
+                            //更新登入狀態
+                            vm.isLogin = true
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                            if (error.response.status === 401) {
+                                vm.isLogin = false;
+                                vm.loginUser = {};
+
+                                //清除cookie
+                                setCookie("uid01", "", -1);
+
+                                //清除localStorage
+                                localStorage.removeItem("uid01");
+                            }
+                        })
+                        .finally(function () {
+                        });
+                },
+                logout() {
+                    const vm = this;
+
+                    //確認是否登出
+                    Swal.fire({
+                        title: "確認登出?",
+                        showDenyButton: false,
+                        showCancelButton: true,
+                        confirmButtonText: "確認",
+                        denyButtonText: `Don't save`,
+                        icon: "question"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            //取得登入憑證
+                            const token = getCookie("uid01");
+
+                            //傳至後端API執行登出行為
+                            axios.post(`${vm.apiUrl}/member/logout`, {}, {
+                                headers: {
+                                    "Auth-Token": token,
+                                    "Content-Type": "application/json"
+                                }
+                            })
+                                .then(function (response) {
+                                    console.log(response);
+                                    //清除cookie
+                                    setCookie("uid01", "", -1)
+
+                                    //清除localStorage
+                                    localStorage.removeItem("uid01");
+
+                                    //更新登入狀態
+                                    vm.isLogin = false;
+                                    vm.loginUser = {};
+
+                                    Swal.fire({
+                                        title: "登出成功",
+                                        text: "登出成功",
+                                        icon: "success"
+                                    });
+                                })
+                                .catch(function (error) {
+                                    console.log(error);
+                                })
+                                .finally(function () {
+                                    // always executed
+                                });
+                        }
+                        else if (result.isDenied) {
+                            return;
+                        }
+                    });
+                }
+            },
+            computed: {
+                uncompletedNum() {
+                    return this.todos.filter((item) => {
+                        return item.completed === false
+                    }).length;
+                },
+                filtertodos() {
+                    if (this.status == 'all') {
+                        return this.todos;
+                    } else if (this.status == 'active') {
+                        return this.todos.filter((item) => {
+                            return item.completed === false //!item.completed
+                        });
+                    } else if (this.status == 'completed') {
+                        return this.todos.filter((item) => {
+                            return item.completed === true //item.completed
+                        });
+                    }
+                }
+            },
+            mounted() {
+                this.checkToken();
+            },
+            watch: {
+                registerUsername(newValue) {
+                    //正規表達式:英文大小寫加數字
+                    const rule = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,16}$/;
+                    this.flagUsername = rule.test(newValue)
+                },
+                registerPassword(newValue) {
+                    //正規表達式:英文大小寫加數字
+                    const rule = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,16}$/;
+                    this.flagPassword = rule.test(newValue)
+                }
+            }
+        }
+        Vue.createApp(App).mount("#app")
+    </script>
+</body>
+
+</html>
