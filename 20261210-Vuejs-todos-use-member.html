@@ -141,7 +141,8 @@
                         <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal"
                             data-bs-target="#loginModal">已經有帳號，直接登入</a>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
-                        <button type="button" class="btn btn-primary" :disabled="!(flagUsername && flagPassword)">確認</button>
+                        <button type="button" class="btn btn-primary" :disabled="!(flagUsername && flagPassword)"
+                            @click="register">確認</button>
                     </div>
                 </div>
             </div>
@@ -502,6 +503,47 @@
                             return;
                         }
                     });
+                },
+                register() {
+                    const vm = this;
+
+                    //確認欄位驗證成功
+                    if (!(vm.flagUsername && vm.flagPassword)) {
+                        return
+                    }
+
+                    //整理傳送的資料
+                    const mydata = {
+                        username: vm.registerUsername,
+                        password: vm.registerPassword,
+                        email: 'test@test.com'
+                    };
+
+                    //傳至後端API執行註冊
+                    axios.post(`${vm.apiUrl}/member`, mydata)
+                        .then(function (response) {
+                            console.log(response);
+
+                            //顯示註冊成功訊息
+                            Swal.fire({
+                                title: "註冊成功",
+                                text: "註冊成功",
+                                icon: "success"
+                            });
+
+                            //關閉loginModal
+                            bootstrap.Modal.getInstance(document.getElementById("registerModal")).hide();
+
+                            //清空表單
+                            vm.registerUsername = "";
+                            vm.registerPassword = "";
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                        .finally(function () {
+                            // always executed
+                        });
                 }
             },
             computed: {
