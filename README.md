@@ -106,7 +106,7 @@ project_2026/
 
 ## 授權條款
 
-本專案為個人學習歷程與作品展示用途；部分頁面版權標示為 `© 2026 Rayna's Portfolio. All Rights Reserved.`。若需開放他人重製或商用，建議於儲存庫補上明確的 `LICENSE` 檔案（例如 MIT License），並留意第三方套件與圖片素材各自的授權規範。
+本專案為個人學習歷程與作品展示用途；部分頁面版權標示為 `© 2026 Rayna's Portfolio. All Rights Reserved.`。
 
 ## 專業技能成長
 - **前端**：HTML5、CSS3（CSS 變數、Flexbox、Grid、玻璃擬態、RWD）、Bootstrap、JavaScript (ES6+)、Vue.js、WOW.js、Animate.css、counterup2、Figma
